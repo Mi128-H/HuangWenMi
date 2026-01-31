@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侶 100 件挑戰清單</title>
+    <style>
+        :root {
+            --pink: #ffafbd;
+            --rose: #ffc3a0;
+            --dark-pink: #ff6b81;
+        }
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: #A9B7C6; /* 修改為灰藍色 */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #36454F; /* 修改為深灰色 */
+            font-size: 1.5rem;
+        }
+        .progress-container {
+            background: #eee;
+            border-radius: 10px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        #progress-bar {
+            background: var(--dark-pink);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+        }
+        button#add-btn {
+            background: var(--dark-pink);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .list-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            transition: 0.2s;
+        }
+        .list-item:hover { background: #fff5f6; }
+        .list-item input[type="checkbox"] {
+            margin-right: 15px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .list-item span {
+            color: #333; /* 預設的清單文字顏色 */
+        }
+        .list-item.checked span {
+            text-decoration: line-through;
+            color: #888;
+        }
+        #list { max-height: 500px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>呆呆和呱呱要完成的100件事</h1>
+
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+    <p id="stats" style="text-align: center; font-size: 0.9rem; color: #666;">進度：0 / 0</p>
+
+    <div class="input-group">
+        <input type="text" id="new-item" placeholder="增加新的浪漫計畫...">
+        <button id="add-btn">增加</button>
+    </div>
+
+    <div id="list"></div>
+</div>
+
+<script>
+    const initialTasks = ["一起去電影院看電影", "一起爬山", "一起看海", "一起去遊樂園", "一起拍一次情侶寫真", "一起做一次陶藝", "一起逛超市購物", "一起去ktv", "一起拍照洗照片", "一起去一次鬼屋", "一起去一次動物園", "一起玩夾娃娃機", "一起穿情侶裝逛街", "一起幫對方化妝", "一起睡懶覺、賴床", "一起裝飾房間", "一起拍很多很多的多合照", "一起給對方搭配衣服", "一起坐雲霄飛車", "一起參加一次別人的婚禮", "一起跑步", "一起玩仙女棒", "一起熬夜跨年", "一起去一次夜店", "一起打卡各種餐廳", "一起坐飛機", "一起玩拼圖、積木、樂高", "一起泡腳", "一起去搭船", "一起煮飯", "一起喝酒喝醉", "一起去一次海洋館", "一起泡溫泉", "一起開車出遊", "一起買花給對方", "一起選個情侶對戒", "一起坐摩天輪", "一起買一張刮刮樂", "一起養植物", "一起漫無目的的散步", "一起去看日出", "一起去一次老街", "一起坐旋轉木馬", "一起存錢買對方捨不得買的禮物", "一起去書店看書", "一起健身鍛鍊", "一起看星星", "一起追完一部劇或綜藝", "一起用很多情侶的東西", "一起穿對方的衣服", "一起去游泳", "一起看演唱會", "一起玩卡丁車", "一起坐纜車", "一起逛夜市", "一起畫畫", "一起看日落", "一起看展覽", "一起露營，住帳篷", "一起去陌生的城市旅遊", "一起學習", "一起 DIY 情侶專屬 ", "一起在家看電影", "一起玩遊戲", "一起存錢", "一起做蛋糕甜點", "一起嘗試很多種飲料啤酒", "一起養寵物", "一起洗澡", "一起染情侶髮色", "一起過聖誕節", "一起去公園", "一起騎機車兜風", "一起出國旅遊", "一起釣魚釣蝦", "一起說走就走的旅行", "為對方製造驚喜", "給對方寫一封情書", "互相給對方化妝，並拍照", "一起去買菜", "去一次對方的學校", "見對方最好的朋友", "一起發呆", "互相給對方洗頭", "互相剪指甲", "一起去咖啡廳喝好喝的咖啡", "慶祝每一年的戀愛紀念日", "一起雨中散步", "一起用情侶手機殼", "一起吃火鍋", "用自己的眼光給對方買一件衣服", "堅持每一天說我愛你", "給對方認真過生日", "出差或者出去玩給對方帶禮物", "一起去野餐", "為對方做一個手工禮物", "用心為對方付出", "見彼此父母", "一起沒有包袱的搞怪", "結婚"];
+
+    const listContainer = document.getElementById('list');
+    const progressBar = document.getElementById('progress-bar');
+    const statsText = document.getElementById('stats');
+    const addBtn = document.getElementById('add-btn');
+    const input = document.getElementById('new-item');
+
+    // 從本地儲存讀取資料，或使用預設資料
+    let tasks = JSON.parse(localStorage.getItem('coupleTasks')) || initialTasks.map(t => ({text: t, completed: false}));
+
+    function render() {
+        listContainer.innerHTML = '';
+        tasks.forEach((task, index) => {
+            const div = document.createElement('div');
+            div.className = `list-item ${task.completed ? 'checked' : ''}`;
+            div.innerHTML = `
+                <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggle(${index})">
+                <span contenteditable="true" onblur="updateTaskText(${index}, this)">${task.text}</span>
+            `;
+            listContainer.appendChild(div);
+        });
+        updateProgress();
+        localStorage.setItem('coupleTasks', JSON.stringify(tasks));
+    }
+
+    window.toggle = (index) => {
+        tasks[index].completed = !tasks[index].completed;
+        render();
+    };
+
+    window.updateTaskText = (index, element) => {
+        const newText = element.innerText.trim();
+        if (newText === "") {
+            // 如果使用者清空了文字，則恢復為之前儲存的文字
+            element.innerText = tasks[index].text; // 恢復顯示的文字
+        } else if (tasks[index].text !== newText) {
+            tasks[index].text = newText;
+            localStorage.setItem('coupleTasks', JSON.stringify(tasks));
+        }
+    };
+
+    function updateProgress() {
+        const completedCount = tasks.filter(t => t.completed).length;
+        const percent = (completedCount / tasks.length) * 100;
+        progressBar.style.width = `${percent}%`;
+        statsText.innerText = `進度：${completedCount} / ${tasks.length}`;
+    }
+
+    addBtn.onclick = () => {
+        if (input.value.trim()) {
+            tasks.push({text: input.value, completed: false});
+            input.value = '';
+            render();
+        }
+    };
+
+    render();
+</script>
+
+</body>
+</html>
